@@ -25,6 +25,7 @@ public final class MainActivity extends Activity {
     private Button openTelegram;
     private Button copyLink;
     private TextView status;
+    private OtaUi ota;
 
     private final Runnable stateListener = this::render;
 
@@ -33,6 +34,7 @@ public final class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         getWindow().setDecorFitsSystemWindows(false);
         setContentView(R.layout.activity_main);
+        ota = new OtaUi(this);
         View screen = findViewById(R.id.screen);
         screen.setOnApplyWindowInsetsListener((view, insets) -> {
             Insets padding = insets.getInsets(
@@ -72,6 +74,25 @@ public final class MainActivity extends Activity {
         super.onStart();
         ProxyService.addStateListener(stateListener);
         render();
+        ota.check();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        ota.attach();
+    }
+
+    @Override
+    protected void onPause() {
+        ota.detach();
+        super.onPause();
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        ota.onActivityResult(requestCode);
     }
 
     @Override

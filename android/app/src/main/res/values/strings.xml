@@ -16,4 +16,12 @@
     <string name="notification_channel">Proxy status</string>
     <string name="connection_help">Start the proxy, then open Telegram to add it to your connections.</string>
     <string name="credit">Based on tg-ws-proxy by Flowseal</string>
+    <string name="update_available">Update available</string>
+    <string name="update_offer">Download %1$s?</string>
+    <string name="update_yes">Yes</string>
+    <string name="update_no">No</string>
+    <string name="update_downloading">Downloading update…</string>
+    <string name="update_bytes">%1$s of %2$s (%3$d%%)</string>
+    <string name="update_failed">Could not complete the update</string>
+    <string name="update_failed_detail">Check your connection and try again when you next open the app.</string>
 </resources>

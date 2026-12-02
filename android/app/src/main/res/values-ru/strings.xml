@@ -15,4 +15,12 @@
     <string name="notification_channel">Состояние прокси</string>
     <string name="connection_help">Запустите прокси, затем откройте Telegram и подтвердите подключение.</string>
     <string name="credit">На основе tg-ws-proxy от Flowseal</string>
+    <string name="update_available">Доступно обновление</string>
+    <string name="update_offer">Скачать %1$s?</string>
+    <string name="update_yes">Да</string>
+    <string name="update_no">Нет</string>
+    <string name="update_downloading">Скачивание обновления…</string>
+    <string name="update_bytes">%1$s из %2$s (%3$d%%)</string>
+    <string name="update_failed">Не удалось обновить приложение</string>
+    <string name="update_failed_detail">Проверьте подключение и повторите попытку при следующем открытии приложения.</string>
 </resources>

@@ -25,3 +25,9 @@ Desktop.ini
 .DS_Store
 
 /icon.icns
+
+# Android signing credentials
+*.keystore
+*.jks
+*.p12
+*.pfx
