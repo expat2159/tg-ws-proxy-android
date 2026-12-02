@@ -11,7 +11,7 @@ import argparse
 import logging
 import socket as _socket
 
-from typing import Dict, Optional, Tuple
+from typing import Callable, Dict, Optional, Tuple
 
 
 if __name__ == '__main__' and (__package__ is None or __package__ == ''):
@@ -387,7 +387,11 @@ _server_stop_event = None
 _client_tasks: Dict[asyncio.Task, asyncio.StreamWriter] = {}
 
 
-async def _run(stop_event: Optional[asyncio.Event] = None):
+async def _run(
+    stop_event: Optional[asyncio.Event] = None,
+    *,
+    on_listening: Optional[Callable[[], None]] = None,
+):
     global _server_instance, _server_stop_event, cf_h2_pool
     if stop_event is not None and stop_event.is_set():
         return
@@ -510,9 +514,6 @@ async def _run(stop_event: Optional[asyncio.Event] = None):
 
     log_stats_task = asyncio.create_task(log_stats())
 
-    await ws_pool.warmup()
-    await cf_worker_pool.warmup()
-
     async def _quiet_cancel(t):
         if not t.done():
             t.cancel()
@@ -523,6 +524,11 @@ async def _run(stop_event: Optional[asyncio.Event] = None):
 
     serve_task = stop_task = watchdog_task = None
     try:
+        if on_listening is not None:
+            on_listening()
+        await ws_pool.warmup()
+        await cf_worker_pool.warmup()
+
         while True:
             serve_task = asyncio.create_task(server.serve_forever())
             stop_task = (asyncio.create_task(stop_event.wait())

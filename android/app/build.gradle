@@ -1,0 +1,67 @@
+plugins {
+    id 'com.android.application' version '8.13.2'
+    id 'com.chaquo.python' version '17.0.0'
+}
+
+def upstreamDir = rootProject.projectDir.parentFile
+def bundledPython = tasks.register('bundleProxyPython', Sync) {
+    from(new File(upstreamDir, 'proxy')) {
+        include '**/*.py'
+        into 'proxy'
+    }
+    into layout.buildDirectory.dir('bundledPython')
+}
+
+android {
+    namespace 'io.github.tgwsproxy.android'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+
+    defaultConfig {
+        applicationId 'io.github.tgwsproxy.android'
+        minSdk 31
+        targetSdk 36
+        versionCode 1
+        versionName '1.12.0-android.1'
+        ndk {
+            abiFilters 'arm64-v8a', 'x86_64'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+chaquopy {
+    defaultConfig {
+        version = '3.13'
+        if (providers.gradleProperty('androidBuildPython').isPresent()) {
+            buildPython providers.gradleProperty('androidBuildPython').get()
+        }
+        pip {
+            install 'certifi==2026.1.4'
+            install 'cryptography==42.0.8'
+            install 'httpx[http2]==0.28.1'
+        }
+    }
+    sourceSets {
+        getByName('main') {
+            srcDir bundledPython
+        }
+    }
+}
+
+tasks.named('preBuild').configure {
+    dependsOn bundledPython
+}
+
+def bundledLicense = tasks.register('bundleUpstreamLicense', Sync) {
+    from new File(upstreamDir, 'LICENSE')
+    into layout.buildDirectory.dir('bundledLicense')
+}
+android.sourceSets.main.assets.srcDir bundledLicense
+tasks.named('preBuild').configure {
+    dependsOn bundledLicense
+}

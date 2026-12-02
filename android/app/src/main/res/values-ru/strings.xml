@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">TG WS Proxy</string>
+    <string name="start">Запустить прокси</string>
+    <string name="stop">Остановить прокси</string>
+    <string name="open_telegram">Подключить в Telegram</string>
+    <string name="copy_link">Скопировать ссылку</string>
+    <string name="link_label">Ссылка на MTProto-прокси</string>
+    <string name="link_copied">Ссылка скопирована</string>
+    <string name="telegram_missing">Не найдено приложение для открытия ссылки Telegram. Скопируйте ссылку для ручного подключения.</string>
+    <string name="state_stopped">Прокси остановлен</string>
+    <string name="state_starting">Запуск прокси…</string>
+    <string name="state_running">Прокси принимает подключения</string>
+    <string name="state_stopping">Остановка прокси…</string>
+    <string name="state_failed">Не удалось запустить прокси или прокси завершил работу. Попробуйте запустить его снова.</string>
+    <string name="notification_channel">Состояние прокси</string>
+    <string name="connection_help">Запустите прокси, затем откройте Telegram и подтвердите подключение.</string>
+    <string name="credit">На основе tg-ws-proxy от Flowseal</string>
+</resources>

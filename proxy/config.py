@@ -188,9 +188,13 @@ def refresh_cfproxy_domains() -> None:
 _refresh_stop: threading.Event = threading.Event()
 
 
+def stop_cfproxy_domain_refresh() -> None:
+    _refresh_stop.set()
+
+
 def start_cfproxy_domain_refresh() -> None:
     global _refresh_stop
-    _refresh_stop.set()
+    stop_cfproxy_domain_refresh()
     _refresh_stop = threading.Event()
     stop = _refresh_stop
 
