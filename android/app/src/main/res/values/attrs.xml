@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="appCanvas" format="color" />
+    <attr name="appSurface" format="color" />
+    <attr name="appBorder" format="color" />
+    <attr name="appText" format="color" />
+    <attr name="appMuted" format="color" />
+    <attr name="appDisabledFill" format="color" />
+    <attr name="appDisabledText" format="color" />
+    <attr name="appRipple" format="color" />
+    <attr name="appInverseRipple" format="color" />
+</resources>

@@ -28,6 +28,7 @@ import java.util.HashSet;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.function.Consumer;
 import java.util.regex.Pattern;
 
 import javax.net.ssl.HttpsURLConnection;
@@ -45,6 +46,8 @@ final class OtaUpdater {
     private static OtaUpdater instance;
 
     enum State { IDLE, CHECKING, OFFER, PERMISSION, DOWNLOADING, READY, INSTALLING, FAILED }
+
+    enum CheckResult { UP_TO_DATE, AVAILABLE, FAILED }
 
     record Release(long version, String title, URI download, long size, String digest) {}
 
@@ -92,6 +95,10 @@ final class OtaUpdater {
     }
 
     void check() {
+        check(null);
+    }
+
+    void check(Consumer<CheckResult> completed) {
         if (state != State.IDLE) {
             return;
         }
@@ -99,15 +106,22 @@ final class OtaUpdater {
         int operation = ++generation;
         job = worker.submit(() -> {
             Release available = null;
+            CheckResult outcome;
             try {
                 available = loadRelease();
+                outcome = available == null ? CheckResult.UP_TO_DATE : CheckResult.AVAILABLE;
             } catch (Exception error) {
                 Log.w(LOG, "Could not check for an update", error);
+                outcome = CheckResult.FAILED;
             }
             Release result = available;
+            CheckResult checkResult = outcome;
             deliver(operation, () -> {
                 release = result;
                 state(result == null ? State.IDLE : State.OFFER);
+                if (completed != null) {
+                    completed.accept(checkResult);
+                }
             });
         });
     }

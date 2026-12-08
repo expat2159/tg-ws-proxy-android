@@ -1,11 +1,80 @@
-<resources>
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <style name="AppTheme" parent="android:style/Theme.Material.NoActionBar">
-        <item name="android:fontFamily">sans</item>
-        <item name="android:windowBackground">#102522</item>
-        <item name="android:colorAccent">#6DE0CA</item>
+        <item name="appCanvas">#0B0B0C</item>
+        <item name="appSurface">#171719</item>
+        <item name="appBorder">#69696D</item>
+        <item name="appText">#F5F5F5</item>
+        <item name="appMuted">#ADADB1</item>
+        <item name="appDisabledFill">#28282B</item>
+        <item name="appDisabledText">#85858A</item>
+        <item name="appRipple">#40FFFFFF</item>
+        <item name="appInverseRipple">#33000000</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:windowBackground">?attr/appCanvas</item>
+        <item name="android:colorAccent">?attr/appText</item>
+        <item name="android:colorControlNormal">?attr/appMuted</item>
+        <item name="android:colorControlHighlight">?attr/appRipple</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
+    </style>
+
+    <style name="AppThemeLight" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="appCanvas">#F6F6F6</item>
+        <item name="appSurface">#FFFFFF</item>
+        <item name="appBorder">#87878C</item>
+        <item name="appText">#111113</item>
+        <item name="appMuted">#56565C</item>
+        <item name="appDisabledFill">#E7E7E9</item>
+        <item name="appDisabledText">#73737A</item>
+        <item name="appRipple">#26000000</item>
+        <item name="appInverseRipple">#40FFFFFF</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:windowBackground">?attr/appCanvas</item>
+        <item name="android:colorAccent">?attr/appText</item>
+        <item name="android:colorControlNormal">?attr/appMuted</item>
+        <item name="android:colorControlHighlight">?attr/appRipple</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="29">false</item>
+    </style>
+
+    <style name="AppButton" parent="android:style/Widget.Material.Button">
+        <item name="android:background">@drawable/action_secondary</item>
+        <item name="android:backgroundTint">@null</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingBottom">10dp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/action_secondary_text</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="AppButton.Primary" parent="AppButton">
+        <item name="android:background">@drawable/action_primary</item>
+        <item name="android:textColor">@color/action_primary_text</item>
+        <item name="android:minHeight">56dp</item>
+    </style>
+
+    <style name="ThemeChoice" parent="android:style/Widget.Material.CompoundButton.RadioButton">
+        <item name="android:background">?android:attr/selectableItemBackground</item>
+        <item name="android:button">@drawable/theme_choice_indicator</item>
+        <item name="android:buttonTint">@null</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">8dp</item>
+        <item name="android:textColor">?attr/appText</item>
+        <item name="android:textSize">16sp</item>
     </style>
 </resources>

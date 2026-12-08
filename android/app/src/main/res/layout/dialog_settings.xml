@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/settings_scroll"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipToPadding="false"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/app_surface"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/settings_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-black"
+                android:letterSpacing="-0.025"
+                android:text="@string/settings"
+                android:textColor="?attr/appText"
+                android:textSize="32sp" />
+
+            <ImageButton
+                android:id="@+id/close_settings"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/action_secondary"
+                android:contentDescription="@string/close_settings"
+                android:padding="12dp"
+                android:src="@drawable/ic_close"
+                android:tint="?attr/appText" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/theme_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/settings_theme"
+            android:textColor="?attr/appText"
+            android:textSize="20sp" />
+
+        <RadioGroup
+            android:id="@+id/theme_choices"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical">
+
+            <RadioButton
+                android:id="@+id/theme_auto"
+                style="@style/ThemeChoice"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/theme_auto" />
+
+            <RadioButton
+                android:id="@+id/theme_dark"
+                style="@style/ThemeChoice"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/theme_dark" />
+
+            <RadioButton
+                android:id="@+id/theme_light"
+                style="@style/ThemeChoice"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/theme_light" />
+        </RadioGroup>
+
+        <Button
+            android:id="@+id/check_updates"
+            style="@style/AppButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/check_updates" />
+
+        <TextView
+            android:id="@+id/settings_version"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:textColor="?attr/appMuted"
+            android:textSize="16sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/settings_developer"
+            android:textColor="?attr/appMuted"
+            android:textSize="16sp" />
+
+        <Button
+            android:id="@+id/developer_telegram"
+            style="@style/AppButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/developer_telegram" />
+    </LinearLayout>
+</ScrollView>

@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.provider.Settings;
@@ -11,8 +12,12 @@ import android.text.format.Formatter;
 import android.view.WindowManager;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.core.content.FileProvider;
+import androidx.core.view.ViewCompat;
+
+import java.util.function.Consumer;
 
 final class OtaUi {
     private static final int INSTALL_PERMISSION = 2;
@@ -20,19 +25,43 @@ final class OtaUi {
 
     private final Activity activity;
     private final OtaUpdater updater;
+    private final Consumer<Boolean> onCheckAvailabilityChanged;
     private final Runnable listener = this::render;
     private Dialog dialog;
     private OtaUpdater.State shown;
     private ProgressBar progress;
     private TextView bytes;
 
-    OtaUi(Activity activity) {
+    OtaUi(Activity activity, Consumer<Boolean> onCheckAvailabilityChanged) {
         this.activity = activity;
+        this.onCheckAvailabilityChanged = onCheckAvailabilityChanged;
         updater = OtaUpdater.get(activity);
     }
 
     void check() {
         updater.check();
+    }
+
+    boolean canCheck() {
+        return updater.state() == OtaUpdater.State.IDLE;
+    }
+
+    void checkFromSettings() {
+        Context context = activity.getApplicationContext();
+        updater.check(result -> {
+            if (result == OtaUpdater.CheckResult.UP_TO_DATE) {
+                Toast.makeText(context, R.string.update_current, Toast.LENGTH_SHORT).show();
+            } else if (result == OtaUpdater.CheckResult.FAILED) {
+                Toast.makeText(context, R.string.update_check_failed, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    void refreshTheme() {
+        if (dialog != null) {
+            closeDialog();
+            render();
+        }
     }
 
     void attach() {
@@ -58,6 +87,7 @@ final class OtaUi {
 
     private void render() {
         OtaUpdater.State state = updater.state();
+        onCheckAvailabilityChanged.accept(state == OtaUpdater.State.IDLE);
         if (shown != state) {
             closeDialog();
             switch (state) {
@@ -96,6 +126,7 @@ final class OtaUi {
     private void showProgress(OtaUpdater.State state) {
         Dialog download = new Dialog(activity);
         download.setContentView(R.layout.update_download);
+        ViewCompat.setAccessibilityHeading(download.findViewById(R.id.update_title), true);
         download.setCanceledOnTouchOutside(false);
         download.setOnCancelListener(d -> updater.reset());
         download.findViewById(R.id.cancel_update).setOnClickListener(v -> updater.reset());
