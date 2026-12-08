@@ -4,11 +4,13 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.provider.Settings;
 import android.text.format.Formatter;
+import android.util.Log;
 import android.view.WindowManager;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -30,7 +32,9 @@ final class OtaUi {
     private Dialog dialog;
     private OtaUpdater.State shown;
     private ProgressBar progress;
+    private TextView progressTitle;
     private TextView bytes;
+    private boolean useViewInstaller;
 
     OtaUi(Activity activity, Consumer<Boolean> onCheckAvailabilityChanged) {
         this.activity = activity;
@@ -73,15 +77,20 @@ final class OtaUi {
         closeDialog();
     }
 
-    void onActivityResult(int requestCode) {
+    void onActivityResult(int requestCode, int resultCode) {
         if (requestCode == INSTALL_PERMISSION && updater.state() == OtaUpdater.State.PERMISSION) {
             if (activity.getPackageManager().canRequestPackageInstalls()) {
                 updater.download();
             } else {
                 updater.reset();
             }
-        } else if (requestCode == INSTALLER) {
-            updater.installationEnded();
+        } else if (requestCode == INSTALLER && updater.state() == OtaUpdater.State.INSTALLING) {
+            if (resultCode == Activity.RESULT_FIRST_USER) {
+                useViewInstaller = true;
+                updater.installationFailed();
+            } else {
+                updater.installationEnded();
+            }
         }
     }
 
@@ -103,12 +112,7 @@ final class OtaUi {
                     openInstaller();
                     return;
                 }
-                case FAILED -> show(new AlertDialog.Builder(activity)
-                        .setTitle(R.string.update_failed)
-                        .setMessage(R.string.update_failed_detail)
-                        .setPositiveButton(android.R.string.ok, (d, which) -> updater.reset())
-                        .setOnCancelListener(d -> updater.reset())
-                        .create(), state);
+                case FAILED -> showFailure(state);
                 default -> { }
             }
         }
@@ -117,6 +121,9 @@ final class OtaUi {
             long total = updater.release().size();
             int percent = (int) (downloaded * 100.0 / total);
             progress.setProgress(percent, true);
+            if (downloaded == total) {
+                progressTitle.setText(R.string.update_verifying);
+            }
             bytes.setText(activity.getString(R.string.update_bytes,
                     Formatter.formatFileSize(activity, downloaded),
                     Formatter.formatFileSize(activity, total), percent));
@@ -131,6 +138,7 @@ final class OtaUi {
         download.setOnCancelListener(d -> updater.reset());
         download.findViewById(R.id.cancel_update).setOnClickListener(v -> updater.reset());
         progress = download.findViewById(R.id.update_progress);
+        progressTitle = download.findViewById(R.id.update_title);
         bytes = download.findViewById(R.id.update_bytes);
         show(download, state);
         download.getWindow().setLayout(WindowManager.LayoutParams.MATCH_PARENT,
@@ -154,15 +162,64 @@ final class OtaUi {
     private void openInstaller() {
         updater.installing();
         try {
+            var file = OtaUpdater.downloadedApk(activity);
+            if (!file.isFile()) {
+                throw new IllegalArgumentException("The verified APK is no longer in the cache");
+            }
             Uri apk = FileProvider.getUriForFile(activity, activity.getPackageName() + ".updates",
-                    OtaUpdater.downloadedApk(activity));
-            Intent install = new Intent(Intent.ACTION_INSTALL_PACKAGE)
-                    .setDataAndType(apk, OtaUpdater.APK_MIME)
-                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    .putExtra(Intent.EXTRA_RETURN_RESULT, true);
-            activity.startActivityForResult(install, INSTALLER);
+                    file);
+            if (!useViewInstaller) {
+                try {
+                    startInstaller(Intent.ACTION_INSTALL_PACKAGE, apk);
+                    return;
+                } catch (ActivityNotFoundException | SecurityException unavailable) {
+                    useViewInstaller = true;
+                }
+            }
+            startInstaller(Intent.ACTION_VIEW, apk);
         } catch (ActivityNotFoundException | IllegalArgumentException | SecurityException error) {
+            Log.w("TgWsProxyUpdate", "Could not open the system package installer", error);
             updater.installationFailed();
+        }
+    }
+
+    private void startInstaller(String action, Uri apk) {
+        Intent install = new Intent(action)
+                .setDataAndType(apk, OtaUpdater.APK_MIME)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        install.setClipData(ClipData.newRawUri("APK", apk));
+        if (Intent.ACTION_INSTALL_PACKAGE.equals(action)) {
+            install.putExtra(Intent.EXTRA_RETURN_RESULT, true);
+        }
+        activity.startActivityForResult(install, INSTALLER);
+    }
+
+    private void showFailure(OtaUpdater.State state) {
+        int detail = switch (updater.failure()) {
+            case DOWNLOAD -> R.string.update_failed_detail;
+            case VERIFICATION -> R.string.update_verification_failed;
+            case INSTALLER -> R.string.update_installer_failed;
+        };
+        show(new AlertDialog.Builder(activity)
+                .setTitle(R.string.update_failed)
+                .setMessage(detail)
+                .setNeutralButton(R.string.update_open_release, (d, which) -> openRelease())
+                .setNegativeButton(android.R.string.cancel, (d, which) -> updater.reset())
+                .setPositiveButton(R.string.update_retry, (d, which) -> updater.retry())
+                .setOnCancelListener(d -> updater.reset())
+                .create(), state);
+    }
+
+    private void openRelease() {
+        long version = updater.release().version();
+        try {
+            Uri page = Uri.parse("https://github.com/" + BuildConfig.UPDATE_REPOSITORY
+                    + "/releases/tag/android-v" + version);
+            activity.startActivity(new Intent(Intent.ACTION_VIEW, page));
+        } catch (ActivityNotFoundException error) {
+            Toast.makeText(activity, R.string.update_open_release_failed, Toast.LENGTH_SHORT).show();
+        } finally {
+            updater.reset();
         }
     }
 

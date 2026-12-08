@@ -14,40 +14,22 @@
         android:paddingTop="16dp"
         android:paddingBottom="32dp">
 
-        <LinearLayout
-            android:layout_width="match_parent"
+        <Button
+            android:id="@+id/open_settings"
+            style="@style/AppButton"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <ImageView
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:layout_marginEnd="12dp"
-                android:background="@drawable/app_surface"
-                android:importantForAccessibility="no"
-                android:padding="12dp"
-                android:src="@drawable/ic_notification"
-                android:tint="?attr/appText" />
-
-            <Space
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1" />
-
-            <Button
-                android:id="@+id/open_settings"
-                style="@style/AppButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/settings" />
-        </LinearLayout>
+            android:layout_gravity="end"
+            android:text="@string/settings" />
 
         <TextView
             android:id="@+id/home_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
+            android:drawableStart="@drawable/ic_notification"
+            android:drawablePadding="12dp"
+            android:drawableTint="?attr/appMuted"
             android:fontFamily="sans-serif-black"
             android:letterSpacing="-0.035"
             android:text="@string/app_name"

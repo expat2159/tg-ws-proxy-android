@@ -49,6 +49,8 @@ final class OtaUpdater {
 
     enum CheckResult { UP_TO_DATE, AVAILABLE, FAILED }
 
+    enum Failure { DOWNLOAD, VERIFICATION, INSTALLER }
+
     record Release(long version, String title, URI download, long size, String digest) {}
 
     private final Context app;
@@ -57,7 +59,9 @@ final class OtaUpdater {
     private Future<?> job;
     private Runnable listener;
     private State state = State.IDLE;
+    private Failure failure;
     private Release release;
+    private boolean verifiedApkReady;
     private long bytes;
     private int generation;
 
@@ -73,6 +77,7 @@ final class OtaUpdater {
     }
 
     State state() { return state; }
+    Failure failure() { return failure; }
     Release release() { return release; }
     long bytes() { return bytes; }
 
@@ -137,17 +142,24 @@ final class OtaUpdater {
             return;
         }
         Release selected = release;
+        verifiedApkReady = false;
         bytes = 0;
         state(State.DOWNLOADING);
         int operation = ++generation;
         job = worker.submit(() -> {
             try {
                 downloadApk(selected, operation);
-                deliver(operation, () -> state(State.READY));
+                deliver(operation, () -> {
+                    verifiedApkReady = true;
+                    state(State.READY);
+                });
+            } catch (VerificationException error) {
+                Log.w(LOG, "Could not verify the downloaded update", error);
+                deliver(operation, () -> fail(Failure.VERIFICATION));
             } catch (Exception error) {
                 if (!Thread.currentThread().isInterrupted()) {
-                    Log.w(LOG, "Could not download or verify the update", error);
-                    deliver(operation, () -> state(State.FAILED));
+                    Log.w(LOG, "Could not download or save the update", error);
+                    deliver(operation, () -> fail(Failure.DOWNLOAD));
                 }
             }
         });
@@ -160,7 +172,19 @@ final class OtaUpdater {
             worker.submit(() -> removeDownloadedApk(app));
         }
         release = null;
+        verifiedApkReady = false;
+        failure = null;
         state(State.IDLE);
+    }
+
+    void retry() {
+        if (state != State.FAILED) {
+            return;
+        }
+        boolean hasVerifiedApk = failure == Failure.INSTALLER && verifiedApkReady
+                && downloadedApk(app).isFile();
+        failure = null;
+        state(hasVerifiedApk ? State.READY : State.OFFER);
     }
 
     void installing() {
@@ -169,13 +193,17 @@ final class OtaUpdater {
 
     void installationEnded() {
         if (state == State.INSTALLING) {
-            removeDownloadedApk(app);
+            // Some installers return before opening the URI. Keep it until package replacement.
             reset();
         }
     }
 
     void installationFailed() {
-        removeDownloadedApk(app);
+        fail(Failure.INSTALLER);
+    }
+
+    private void fail(Failure reason) {
+        failure = reason;
         state(State.FAILED);
     }
 
@@ -260,7 +288,7 @@ final class OtaUpdater {
                     }
                     received += count;
                     if (received > selected.size()) {
-                        throw new IOException("APK exceeds its release size");
+                        throw new VerificationException("APK exceeds its release size");
                     }
                     output.write(buffer, 0, count);
                     hash.update(buffer, 0, count);
@@ -276,9 +304,13 @@ final class OtaUpdater {
                 }
             }
             if (received != selected.size() || !selected.digest().equals(hex(hash.digest()))) {
-                throw new IOException("APK does not match the release checksum and size");
+                throw new VerificationException("APK does not match the release checksum and size");
             }
-            verifyPackage(partial, selected.version());
+            try {
+                verifyPackage(partial, selected.version());
+            } catch (PackageManager.NameNotFoundException | RuntimeException error) {
+                throw new VerificationException("Android could not inspect the APK", error);
+            }
             if (Thread.currentThread().isInterrupted()) {
                 throw new IOException("Update canceled");
             }
@@ -289,18 +321,21 @@ final class OtaUpdater {
         }
     }
 
-    @SuppressWarnings("deprecation") // Android 8.1 uses GET_SIGNATURES.
-    private void verifyPackage(File candidate, long version) throws Exception {
+    @SuppressWarnings("deprecation") // Some package managers still return only legacy signatures.
+    private void verifyPackage(File candidate, long version)
+            throws PackageManager.NameNotFoundException, VerificationException {
         PackageManager manager = app.getPackageManager();
-        int flags = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
-                ? PackageManager.GET_SIGNING_CERTIFICATES : PackageManager.GET_SIGNATURES;
+        int flags = PackageManager.GET_SIGNATURES;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            flags |= PackageManager.GET_SIGNING_CERTIFICATES;
+        }
         PackageInfo downloaded = manager.getPackageArchiveInfo(candidate.getPath(), flags);
         PackageInfo installed = manager.getPackageInfo(app.getPackageName(), flags);
         if (downloaded == null || !app.getPackageName().equals(downloaded.packageName)
                 || PackageInfoCompat.getLongVersionCode(downloaded) != version
                 || version <= PackageInfoCompat.getLongVersionCode(installed)
                 || !sameSigners(downloaded, installed)) {
-            throw new IOException("APK has an unexpected package, version, or signing certificate");
+            throw new VerificationException("APK has an unexpected package, version, or signing certificate");
         }
     }
 
@@ -312,10 +347,10 @@ final class OtaUpdater {
                         .equals(new HashSet<>(Arrays.asList(existing)));
     }
 
-    @SuppressWarnings("deprecation") // Android 8.1 exposes signers through PackageInfo.signatures.
+    @SuppressWarnings("deprecation") // Fallback for package managers that omit signingInfo.
     private static Signature[] currentSigners(PackageInfo info) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            return info.signingInfo == null ? null : info.signingInfo.getApkContentsSigners();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && info.signingInfo != null) {
+            return info.signingInfo.getApkContentsSigners();
         }
         return info.signatures;
     }
@@ -386,5 +421,15 @@ final class OtaUpdater {
 
     static void removeDownloadedApk(Context context) {
         downloadedApk(context).delete();
+    }
+
+    private static final class VerificationException extends IOException {
+        VerificationException(String message) {
+            super(message);
+        }
+
+        VerificationException(String message, Throwable cause) {
+            super(message, cause);
+        }
     }
 }

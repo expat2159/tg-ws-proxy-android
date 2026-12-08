@@ -36,5 +36,11 @@
     <string name="update_downloading">Downloading update…</string>
     <string name="update_bytes">%1$s of %2$s (%3$d%%)</string>
     <string name="update_failed">Could not complete the update</string>
-    <string name="update_failed_detail">Check your connection and try again when you next open the app.</string>
+    <string name="update_failed_detail">Couldn’t download or save the APK. Check your connection and free storage, then try again.</string>
+    <string name="update_verifying">Verifying the APK…</string>
+    <string name="update_verification_failed">The downloaded APK didn’t pass verification. Try downloading it again or open its release page on GitHub.</string>
+    <string name="update_installer_failed">Android couldn’t install the update. Try again or open its release page on GitHub.</string>
+    <string name="update_retry">Try again</string>
+    <string name="update_open_release">Open release</string>
+    <string name="update_open_release_failed">No browser could open the GitHub release.</string>
 </resources>

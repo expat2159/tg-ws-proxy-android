@@ -35,5 +35,11 @@
     <string name="update_downloading">Скачивание обновления…</string>
     <string name="update_bytes">%1$s из %2$s (%3$d%%)</string>
     <string name="update_failed">Не удалось обновить приложение</string>
-    <string name="update_failed_detail">Проверьте подключение и повторите попытку при следующем открытии приложения.</string>
+    <string name="update_failed_detail">Не удалось скачать или сохранить APK. Проверьте подключение и свободное место, затем повторите попытку.</string>
+    <string name="update_verifying">Проверка APK…</string>
+    <string name="update_verification_failed">Скачанный APK не прошёл проверку. Скачайте его снова или откройте страницу релиза на GitHub.</string>
+    <string name="update_installer_failed">Android не смог установить обновление. Повторите попытку или откройте страницу релиза на GitHub.</string>
+    <string name="update_retry">Повторить</string>
+    <string name="update_open_release">Открыть релиз</string>
+    <string name="update_open_release_failed">Не удалось открыть страницу релиза GitHub в браузере.</string>
 </resources>
