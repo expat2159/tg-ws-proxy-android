@@ -12,6 +12,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.PersistableBundle;
+import android.text.TextUtils;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
@@ -49,6 +50,10 @@ public final class MainActivity extends Activity {
         openTelegram = findViewById(R.id.open_telegram);
         copyLink = findViewById(R.id.copy_link);
         status = findViewById(R.id.status);
+        // Draw changing status text in its own layer on Android 8.1.
+        if (Build.VERSION.SDK_INT == Build.VERSION_CODES.O_MR1) {
+            status.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+        }
 
         toggle.setOnClickListener(view -> toggleProxy());
         openTelegram.setOnClickListener(view -> {
@@ -134,7 +139,10 @@ public final class MainActivity extends Activity {
         ProxyService.State state = ProxyService.state();
         boolean running = state == ProxyService.State.RUNNING;
         boolean stopping = state == ProxyService.State.STOPPING;
-        status.setText(state.label);
+        CharSequence label = getText(state.label);
+        if (!TextUtils.equals(status.getText(), label)) {
+            status.setText(label);
+        }
         boolean starting = state == ProxyService.State.STARTING;
         toggle.setText(running || starting || stopping ? R.string.stop : R.string.start);
         toggle.setEnabled(!stopping);
