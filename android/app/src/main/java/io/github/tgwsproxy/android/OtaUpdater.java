@@ -3,9 +3,13 @@ package io.github.tgwsproxy.android;
 import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.content.pm.Signature;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
+
+import androidx.core.content.pm.PackageInfoCompat;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -271,19 +275,35 @@ final class OtaUpdater {
         }
     }
 
+    @SuppressWarnings("deprecation") // Android 8.1 uses GET_SIGNATURES.
     private void verifyPackage(File candidate, long version) throws Exception {
         PackageManager manager = app.getPackageManager();
-        int flags = PackageManager.GET_SIGNING_CERTIFICATES;
+        int flags = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+                ? PackageManager.GET_SIGNING_CERTIFICATES : PackageManager.GET_SIGNATURES;
         PackageInfo downloaded = manager.getPackageArchiveInfo(candidate.getPath(), flags);
         PackageInfo installed = manager.getPackageInfo(app.getPackageName(), flags);
         if (downloaded == null || !app.getPackageName().equals(downloaded.packageName)
-                || downloaded.getLongVersionCode() != version
-                || version <= installed.getLongVersionCode()
-                || downloaded.signingInfo == null || installed.signingInfo == null
-                || !new HashSet<>(Arrays.asList(downloaded.signingInfo.getApkContentsSigners()))
-                        .equals(new HashSet<>(Arrays.asList(installed.signingInfo.getApkContentsSigners())))) {
+                || PackageInfoCompat.getLongVersionCode(downloaded) != version
+                || version <= PackageInfoCompat.getLongVersionCode(installed)
+                || !sameSigners(downloaded, installed)) {
             throw new IOException("APK has an unexpected package, version, or signing certificate");
         }
+    }
+
+    private static boolean sameSigners(PackageInfo downloaded, PackageInfo installed) {
+        Signature[] candidate = currentSigners(downloaded);
+        Signature[] existing = currentSigners(installed);
+        return candidate != null && candidate.length > 0 && existing != null
+                && new HashSet<>(Arrays.asList(candidate))
+                        .equals(new HashSet<>(Arrays.asList(existing)));
+    }
+
+    @SuppressWarnings("deprecation") // Android 8.1 exposes signers through PackageInfo.signatures.
+    private static Signature[] currentSigners(PackageInfo info) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            return info.signingInfo == null ? null : info.signingInfo.getApkContentsSigners();
+        }
+        return info.signatures;
     }
 
     private static HttpsURLConnection openAsset(URI source) throws IOException {

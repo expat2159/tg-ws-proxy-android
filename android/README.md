@@ -1,6 +1,6 @@
 # TG WS Proxy для Android
 
-Android-версия [tg-ws-proxy от Flowseal](https://github.com/Flowseal/tg-ws-proxy) использует то же Python-ядро. Приложение рассчитано на Android 12 и новее (API 31+) и устройства Huawei с EMUI 14.2 при наличии поддержки обычных Android APK. Сборка содержит библиотеки для ARM64 и x86-64. Сервисы Google Play и Huawei Mobile Services для работы не нужны.
+Android-версия [tg-ws-proxy от Flowseal](https://github.com/Flowseal/tg-ws-proxy) использует то же Python-ядро. Приложение рассчитано на Android 8.1 и новее (API 27+) и устройства Huawei с EMUI 14.2 при наличии поддержки обычных Android APK. Сборка содержит библиотеки для ARM64 и x86-64. Сервисы Google Play и Huawei Mobile Services для работы не нужны.
 
 ## Подключение
 
